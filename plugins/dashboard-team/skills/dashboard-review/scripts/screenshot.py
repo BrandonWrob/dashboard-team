@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Opens a dashboard in headless Chrome, Chromium or Edge, the way a user would, and reports what it sees.
+
+Usage: python3 screenshot.py <dashboard folder> <output folder>
+
+For each page (every .html file at the top of the folder, index.html first) it:
+  - takes a desktop and a phone screenshot with the default filters,
+  - opens the page once for every value of every filter (<select name="..."> read from ?name=value)
+    and takes a desktop screenshot of each,
+  - lists browser console messages, panels left blank or showing a state message ("No data...",
+    "Couldn't..."), and filters whose values don't change the page.
+Prints image paths and findings. Exit 3 if no browser is available. Standard library only.
+"""
+import html
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import quote
+
+BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]
+MAX_VALUES_PER_FILTER = 8
+MAX_STATES_PER_PAGE = 16
+
+
+def find_browser():
+    return next((b for b in BROWSERS if shutil.which(b)), None)
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def chrome(browser, *args):
+    base = [browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars", "--virtual-time-budget=5000"]
+    return subprocess.run(base + list(args), capture_output=True, text=True, timeout=60)
+
+
+def load(browser, url):
+    """Returns (rendered DOM, console messages)."""
+    r = chrome(browser, "--enable-logging=stderr", "--v=0", "--dump-dom", url)
+    console = [re.sub(r"^.*:CONSOLE[^\]]*\]\s*", "", line) for line in r.stderr.splitlines() if ":CONSOLE" in line]
+    return r.stdout, console
+
+
+def shoot(browser, url, size, path):
+    chrome(browser, f"--window-size={size}", f"--screenshot={path}", url)
+    return path
+
+
+def filters(dom):
+    """{name: [option values]} for every <select name> in the rendered page."""
+    found = {}
+    for m in re.finditer(r"<select\b([^>]*)>(.*?)</select>", dom, re.S):
+        name = re.search(r"\bname=\"([^\"]+)\"", m.group(1))
+        if name:
+            found[name.group(1)] = [html.unescape(v) for v in re.findall(r"<option\b[^>]*\bvalue=\"([^\"]*)\"", m.group(2))]
+    return found
+
+
+def unnamed_selects(dom):
+    ids = []
+    for m in re.finditer(r"<select\b([^>]*)>", dom):
+        if not re.search(r"\bname=", m.group(1)):
+            ident = re.search(r"\bid=\"([^\"]*)\"", m.group(1))
+            ids.append(ident.group(1) if ident else "?")
+    return ids
+
+
+def panel_problems(dom):
+    """Panels (data-brief K/C/T) that show a state message or have an empty body."""
+    problems = {}
+    for m in re.finditer(r"<section\b[^>]*\bdata-brief=\"([KCT]\d+)\"[^>]*>(.*?)</section>", dom, re.S):
+        item, body = m.group(1), m.group(2)
+        state = re.search(r"class=\"state\"[^>]*>(.*?)<", body, re.S)
+        if state:
+            problems[item] = f"shows \"{html.unescape(state.group(1).strip())}\""
+        elif re.search(r"class=\"panel-body\"[^>]*>\s*</div>", body):
+            problems[item] = "is empty"
+        elif (points := re.search(r"data-points=\"(\d+)\"", body)) and int(points.group(1)) < 2:
+            problems[item] = f"draws a chart with {points.group(1)} point(s): a comparison the filter has narrowed to one"
+    return problems
+
+
+def visible_text(dom):
+    """Page text and aria-labels, without the filter menus, to tell whether a filter changed anything."""
+    dom = re.sub(r"<select\b.*?</select>|<script\b.*?</script>", "", dom, flags=re.S)
+    labels = " ".join(re.findall(r"aria-label=\"([^\"]*)\"", dom))
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", dom)) + labels
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "all"
+
+
+def main():
+    if len(sys.argv) != 3:
+        print(__doc__.strip().splitlines()[2])
+        return 2
+    root, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+    browser = find_browser()
+    if not browser:
+        print("No Chrome, Chromium or Edge found: skipping screenshots.")
+        return 3
+    pages = sorted((p.name for p in root.glob("*.html")), key=lambda n: (n != "index.html", n))
+    if not pages:
+        print(f"No .html pages in {root}")
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.png"):
+        old.unlink()
+
+    port = free_port()
+    server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(root)],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    findings = []
+    try:
+        time.sleep(1)
+        for page in pages:
+            name = Path(page).stem
+            url = f"http://127.0.0.1:{port}/{page}"
+            dom, console = load(browser, url)
+            print(shoot(browser, url, "1440,1000", out / f"{name}-desktop.png"))
+            print(shoot(browser, url, "420,1600", out / f"{name}-phone.png"))
+            findings += [f"{page}: console: {c}" for c in console]
+            findings += [f"{page}: {item} {problem}" for item, problem in panel_problems(dom).items()]
+            for sel in unnamed_selects(dom):
+                findings.append(f"{page}: <select id=\"{sel}\"> has no name attribute, so its values weren't tested")
+            default_text = visible_text(dom)
+            states = 0
+            for fname, values in filters(dom).items():
+                changed = False
+                for value in values[:MAX_VALUES_PER_FILTER]:
+                    if states >= MAX_STATES_PER_PAGE:
+                        break
+                    states += 1
+                    state_url = f"{url}?{quote(fname)}={quote(value)}"
+                    label = f"{page}?{fname}={value or '(blank)'}"
+                    sdom, sconsole = load(browser, state_url)
+                    print(shoot(browser, state_url, "1440,1000", out / f"{name}--{slug(fname)}-{slug(value)}.png"))
+                    findings += [f"{label}: console: {c}" for c in sconsole]
+                    findings += [f"{label}: {item} {problem}" for item, problem in panel_problems(sdom).items()]
+                    changed |= visible_text(sdom) != default_text
+                if len(values) > 1 and not changed:
+                    findings.append(f"{page}: filter '{fname}' showed the same page for every value (not read from the URL, or not wired up)")
+                if len(values) > MAX_VALUES_PER_FILTER:
+                    findings.append(f"{page}: filter '{fname}' has {len(values)} values; tested the first {MAX_VALUES_PER_FILTER}")
+    finally:
+        server.terminate()
+        server.wait()
+
+    if findings:
+        print("\nFindings (each one needs a fix or a reason):")
+        for f in findings:
+            print(f"  {f}")
+    else:
+        print("\nEvery page and filter value loaded with no console messages and no blank or empty panels.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

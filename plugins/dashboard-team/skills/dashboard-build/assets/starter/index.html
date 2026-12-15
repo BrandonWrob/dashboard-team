@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales overview</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <h1 class="title">Sales overview</h1>
+        <p class="subtitle">Orders and revenue by region, for the regional sales leads</p>
+      </div>
+      <div class="header-meta">
+        <p class="as-of"><span id="as-of">Loading…</span> <span id="data-note" class="data-note"></span></p>
+        <div class="filter" data-brief="F1">
+          <label for="filter-region">Region</label>
+          <select id="filter-region" name="region">
+            <option value="">All regions</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel span-4" data-brief="K1" aria-labelledby="k1-title">
+        <h2 class="panel-title" id="k1-title">Revenue, last 30 days</h2>
+        <div class="panel-body" id="k1-body"></div>
+      </section>
+
+      <section class="panel span-4" data-brief="K2" aria-labelledby="k2-title">
+        <h2 class="panel-title" id="k2-title">Orders, last 30 days</h2>
+        <div class="panel-body" id="k2-body"></div>
+      </section>
+
+      <section class="panel span-4" data-brief="K3" aria-labelledby="k3-title">
+        <h2 class="panel-title" id="k3-title">Average order value, last 30 days</h2>
+        <div class="panel-body" id="k3-body"></div>
+      </section>
+
+      <section class="panel span-8" data-brief="C1" aria-labelledby="c1-title">
+        <h2 class="panel-title" id="c1-title">Revenue per week</h2>
+        <p class="panel-subtitle">Last 26 complete weeks, USD</p>
+        <div class="panel-body" id="c1-body"></div>
+      </section>
+
+      <section class="panel span-4" data-brief="C2" aria-labelledby="c2-title">
+        <h2 class="panel-title" id="c2-title">Revenue by day of week</h2>
+        <p class="panel-subtitle">Average per day, last 12 weeks, USD</p>
+        <div class="panel-body" id="c2-body"></div>
+      </section>
+
+      <section class="panel span-12" data-brief="T1" aria-labelledby="t1-title">
+        <h2 class="panel-title" id="t1-title">Weekly summary</h2>
+        <p class="panel-subtitle">Most recent 12 complete weeks</p>
+        <div class="panel-body" id="t1-body"></div>
+        <p class="panel-footnote">Source: data/sample.csv</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

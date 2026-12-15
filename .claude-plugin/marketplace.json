@@ -1,0 +1,13 @@
+{
+  "name": "org-agent-team",
+  "description": "Internal Claude Code plugins for the org's agent team.",
+  "owner": { "name": "Internal tools" },
+  "plugins": [
+    {
+      "name": "dashboard-team",
+      "description": "Lead agent plus skills that interview the user, build and review clean, professional dashboards, and advise on right-sized Azure hosting.",
+      "source": "./plugins/dashboard-team",
+      "category": "development"
+    }
+  ]
+}

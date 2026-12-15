@@ -1,0 +1,45 @@
+/* Design tokens. Change values here, never names. Every other file uses these. */
+:root {
+  /* Type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+
+  /* Neutrals */
+  --bg-page: #F6F7F9;
+  --bg-panel: #FFFFFF;
+  --border: #E3E6EA;
+  --text: #1B1F24;
+  --text-muted: #5B6470;
+  --gridline: #EEF0F3;
+
+  /* Accent and data */
+  --accent: #2563EB;
+  --series-1: #2563EB;
+  --series-2: #D97706;
+  --series-3: #0D9488;
+  --series-4: #7C3AED;
+  --series-5: #DB2777;
+  --series-6: #65A30D;
+  --series-muted: #C3C9D1;
+  --good: #15803D;
+  --bad: #B91C1C;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 8px;
+  --page-max: 1440px;
+  --chart-height: 260px;
+  --chart-height-main: 320px;
+}

@@ -1,0 +1,77 @@
+---
+name: dashboard-brief
+description: Interview the user and write BRIEF.md, the approved scope for a dashboard, before any code is written. Use at the start of every new dashboard, and whenever the user asks to add a panel, page, chart, filter or feature to an existing one.
+---
+
+# Dashboard brief
+
+The brief is the contract for the build. It decides what gets built and, just as important, what doesn't. A good brief takes 2–3 short rounds of questions. It ends with the user approving a written scope and a rough layout.
+
+Read `${CLAUDE_PLUGIN_ROOT}/ORG-STANDARDS.md` first for the scope limits and brand.
+
+## 1. Look before you ask
+
+Check what's already there, so you don't ask what you can find out:
+- An existing BRIEF.md: this is a change request. Skip to step 5.
+- Data files (CSV, Excel, JSON) in the folder, or one the user attached: open it. Note the columns, row count, date range, and anything messy (blank values, mixed formats). Mention what you found in your first message.
+- An existing app or framework in the folder: note it. The build follows it.
+
+## 2. Ask in rounds
+
+At most 4 questions per round, and at most 3 rounds. Use the AskUserQuestion tool if you have it; otherwise ask in plain text and wait. Give a recommended option for every question where one is sensible. Skip anything you already know.
+
+**Round 1: purpose** (always ask)
+- Who looks at it, and what do they decide or do with it? ("The ops managers, every Monday, to decide where to move staff.")
+- What are the 3–5 numbers they'd want to see first?
+- Where does the data come from, and how often does it change? (File export, database, spreadsheet, API. Daily, weekly, live.)
+- Is there anything sensitive in it (names, salaries, customer details)?
+
+**Round 2: content** (ask what round 1 left open)
+- What should each headline number be compared with? (Last period, target, same period last year, nothing.)
+- How should things be broken down? (By region, team, product, month...)
+- Which filters do they really use? Suggest 0–2. Date range is the usual one.
+- Do they need to see individual rows (a detail table), or only totals?
+
+**Round 3: look and fit** (only if needed)
+- Any brand or look to match? (Otherwise the org standard is used; say so.)
+- Mostly on a laptop, a big screen on a wall, or phones?
+
+Stop asking once you can fill in the brief. Never ask about things the build decides (colors, fonts, chart library, spacing).
+
+## 3. Turn answers into a scope
+
+Map each thing the user wants onto one item with an ID:
+- `K1, K2...` headline numbers (KPI tiles)
+- `C1, C2...` charts
+- `T1` table
+- `F1, F2...` filters
+
+For each item, write the question it answers. If you can't say what question an item answers, it doesn't go in.
+
+For each KPI with a comparison, check the comparison is fair:
+- A flow (tickets created, revenue, orders) compares with the same-length previous period. Pick a default date range that has a previous period in the data (for example the last 13 weeks, not "all"), so the tiles show their comparison on first load.
+- A snapshot (open right now, backlog, current headcount) can't be compared with a past period unless the data has past snapshots. Without them, compare with a target or show no comparison.
+- A rate or average (median resolve time, CSAT) needs enough data in both periods. Note the count it's based on.
+
+Then check every filter against every panel. For each filter value (including "All"), ask: does every panel on the page still answer its question? A panel fails if it would ignore the filter, go empty, shrink to one bar or line, or compare things the filter has narrowed to one. When a panel fails:
+- Put it on its own page with the filters that suit it (for example, an overview page that compares brands with no brand filter, and a brand page with one), or
+- Drop the filter, or move the panel to Later.
+
+Pick the option that fits how they'll use it, and explain it in one sentence when you show the brief. Most dashboards stay one page. Never leave a panel with a note saying a filter doesn't apply.
+
+Choose chart types with the rules in `${CLAUDE_PLUGIN_ROOT}/skills/dashboard-build/references/charts.md`.
+
+Stay within the scope limits in ORG-STANDARDS.md. A request worded as optional ("would be cool", "maybe", "nice to have") goes in Later unless it answers the dashboard's main question. Say so in one line, and offer to move it in if they want it. If the user asked for more, rank by how often they'll use it. The rest goes in **Later**, with a one-line reason. Also put in Later anything you were tempted to add that the user didn't ask for. Typical examples: export buttons, dark mode, drill-downs, alerts, user settings, extra pages for more content (pages exist to give panels the right filters, not to fit more in).
+
+## 4. Write BRIEF.md and get approval
+
+Copy `${CLAUDE_SKILL_DIR}/assets/BRIEF.template.md` to `BRIEF.md` in the dashboard folder and fill it in. Include an ASCII wireframe for each page, with its filters drawn in: it's the fastest way for the user to catch a wrong layout.
+
+Then show the user a short version: the item list, the wireframe and the Later list. Ask: "Does this look right? Anything to add, drop or move?" Don't build until they say yes. If they change something, update BRIEF.md and confirm again. Set `Status: approved` and today's date once they agree.
+
+## 5. Change requests on an approved brief
+
+1. Read BRIEF.md.
+2. If the request is already a listed item or a fix to one, no brief change is needed. Go back to the lead.
+3. Otherwise add it as a new item (or move it from Later), with the question it answers. If it pushes past a scope limit, tell the user what it will crowd and offer a swap.
+4. Show the change in one or two lines, get a yes, and add a line to the brief's change log.
