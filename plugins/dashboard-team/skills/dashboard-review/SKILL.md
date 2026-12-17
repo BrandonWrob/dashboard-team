@@ -16,6 +16,8 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_dashboard.py <dashboard folder>
 
 Fix every ERROR. For each WARN, either fix it or be able to say in one line why it's fine. Re-run until there are 0 errors. Never get a check to pass by editing BRIEF.md behind the user's back, or by renaming things to dodge a pattern. If the brief really needs to change, that's a brief change: ask the user.
 
+Then check the numbers. For the default view, recompute every KPI tile and one chart value straight from the raw data file, with a short `python3` script you write now, without reading the dashboard's code. Compare with what the page shows (the screenshot or the dumped page). A mismatch is a bug until you can explain it in one line (for example, the period ends at midnight before the export date). If you can't run the script, tell the user the numbers weren't cross-checked.
+
 ## 2. Screenshots
 
 ```

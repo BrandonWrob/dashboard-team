@@ -132,5 +132,5 @@ td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--grid
 }
 @media (max-width: 640px) {
   .page { padding: var(--space-4); }
-  .span-3 { grid-column: span 12; }
+  .kpi-value { font-size: var(--text-xl); }
 }

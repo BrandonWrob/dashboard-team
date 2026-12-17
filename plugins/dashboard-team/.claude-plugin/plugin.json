@@ -1,5 +1,5 @@
 {
   "name": "dashboard-team",
   "description": "Lead agent plus skills for building professional dashboards: brief (interview), build (design system + code standards), review (checks + fresh-eyes reviewer), and Azure hosting advice (right-sized services, live cost estimates, HOSTING.md plan).",
-  "version": "0.4.2"
+  "version": "0.5.0"
 }

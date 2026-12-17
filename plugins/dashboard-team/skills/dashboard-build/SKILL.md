@@ -22,7 +22,7 @@ Build exactly what BRIEF.md lists, in the house style, with code a non-author ca
 
 1. Copy the starter by running exactly `bash ${CLAUDE_SKILL_DIR}/scripts/new-dashboard.sh <dashboard folder>` as its own command (not chained with other commands). It never overwrites files. Don't redesign the starter's styles. Fill it in.
 2. Put brand values from ORG-STANDARDS.md into `styles/tokens.css` (accent, series colors, font). Change only token values, not token names.
-3. Put the data in `data/`. Real data stays out of git if the brief marks it sensitive (add it to `.gitignore`).
+3. Put the data in `data/`. Everything in the dashboard folder may get published, so a raw export with personal or confidential details doesn't go there: keep it outside the folder (or in `private/`, listed in `.gitignore`), and have a small script write only what the page needs into `data/`. Real data stays out of git if the brief marks it sensitive.
 4. Build each brief item as its own panel, with `data-brief="<ID>"` on the panel element. One item, one panel, one render function.
 5. Delete starter panels and code you didn't use (including `.page-nav` styles on a one-page dashboard). Nothing from the starter stays unless an item uses it.
 6. If the brief lists more than one page: `index.html` is the first page. Copy it to `<page>.html` for each other page (lowercase, hyphenated). Every page keeps the same header and adds the `.page-nav` links (styles are in `app.css`), and has only its own panels and filters. `main.js` already renders only the panels that are on the current page.

@@ -15,8 +15,9 @@ All values below exist as tokens in the starter's `styles/tokens.css`. Use the t
   4. **Supporting charts**: 4 or 6 columns each.
   5. **Detail table**, if any, full width at the bottom.
 - Align panels to the grid. Panels in a row have the same height.
+- Fill every row: 8+4, 6+6, 4+4+4 or 12. With 3 charts, make the main one 12 wide and the other two 6+6. A bar chart with 5 bars or fewer is never 12 wide: it looks empty.
 - Whitespace separates groups. Don't add dividers, extra borders or section backgrounds to do that job.
-- Under 960px, panels stack to one column in reading order. KPI tiles go two per row.
+- Under 960px, panels stack to one column in reading order. KPI tiles stay two per row, even on a phone.
 
 ## Type
 
@@ -72,6 +73,7 @@ Every panel handles four states. They aren't extras: they're how users know a nu
 - **Empty**: "No data for this filter" in muted text, centered.
 - **Error**: "Couldn't load <what>." plus a short reason, in muted text. Log the details to the console. Don't show a stack trace.
 - **Stale or sample**: if the data is older than the brief's refresh period, or is sample data, say so in the header next to the "as of" time.
+- **Hidden (small group)**: when the brief hides groups of fewer than 5 people, a hidden value shows as "Fewer than 5", in place: in the tile, beside the bar's label, or as a gap in a line. Never draw it as a zero-height bar or a zero point: on a chart, a hidden value that looks like 0 is a wrong number.
 
 ## Numbers
 

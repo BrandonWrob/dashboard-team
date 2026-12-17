@@ -14,7 +14,7 @@ from pathlib import Path
 
 SKIP_DIRS = {"node_modules", "vendor", "dist", "build", ".git", ".venv", "__pycache__"}
 CODE_EXT = {".html", ".css", ".js", ".mjs", ".ts", ".jsx", ".tsx", ".vue", ".svelte", ".scss"}
-ID_RE = re.compile(r"\b([KCTF]\d{1,2})\b")
+ID_RE = re.compile(r"\b([KCTFX]\d{1,2})\b")
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF]")
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
 SECRET_RE = re.compile(r"(api[_-]?key|secret|password|connectionstring|accountkey)\s*[:=]\s*['\"][^'\"]{6,}", re.I)
@@ -42,7 +42,7 @@ def brief_ids(brief):
     ids = set()
     for row in m.group(1).splitlines():
         cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        if cells and re.fullmatch(r"[KCTF]\d{1,2}", cells[0]):
+        if cells and re.fullmatch(r"[A-Z]\d{1,2}", cells[0]):
             ids.add(cells[0])
     return ids, text
 
@@ -62,8 +62,8 @@ def check_scope(root, sources):
     for item_id, where in sorted(used.items()):
         if item_id not in ids:
             report("ERROR", where[0][1], 0, f"Panel data-brief=\"{item_id}\" is not in the brief's In scope table (scope creep, or the brief needs updating)")
-        # A filter may repeat on several pages; a panel belongs to one place.
-        if len(where) > 1 and not (item_id.startswith("F") and len({p for p, _ in where}) == len(where)):
+        # A filter or a control (X) may repeat on several pages; a panel belongs to one place.
+        if len(where) > 1 and not (item_id[0] in "FX" and len({p for p, _ in where}) == len(where)):
             report("WARN", where[1][1], 0, f"Brief item {item_id} appears on {len(where)} elements; expected one panel")
     for item_id in sorted(ids - used.keys()):
         report("ERROR", brief, 0, f"Brief item {item_id} has no element with data-brief=\"{item_id}\" (missing, or not tagged)")

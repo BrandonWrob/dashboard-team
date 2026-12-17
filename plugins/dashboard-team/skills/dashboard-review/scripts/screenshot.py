@@ -11,29 +11,52 @@ For each page (every .html file at the top of the folder, index.html first) it:
     "Couldn't..."), and filters whose values don't change the page.
 Prints image paths and findings. Exit 3 if no browser is available. Standard library only.
 """
+import functools
 import html
 import re
 import shutil
-import socket
 import subprocess
 import sys
-import time
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlparse
 
 BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge"]
 MAX_VALUES_PER_FILTER = 8
 MAX_STATES_PER_PAGE = 16
+# Headless Chrome won't make a window narrower than about 500px, so the phone view is a 390px-wide frame
+# inside a wider window: the page inside lays out at a real phone width.
+PHONE_WIDTH = 390
+PHONE_FRAME = "/__phone__"
 
 
 def find_browser():
     return next((b for b in BROWSERS if shutil.which(b)), None)
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        if url.path != PHONE_FRAME:
+            return super().do_GET()
+        page = quote(parse_qs(url.query).get("page", ["index.html"])[0])
+        body = (f'<!doctype html><body style="margin:0;background:#fff">'
+                f'<iframe src="/{page}" style="border:0;width:{PHONE_WIDTH}px;height:1600px"></iframe>').encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def serve(root):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(root)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
 
 
 def chrome(browser, *args):
@@ -75,7 +98,7 @@ def unnamed_selects(dom):
 def panel_problems(dom):
     """Panels (data-brief K/C/T) that show a state message or have an empty body."""
     problems = {}
-    for m in re.finditer(r"<section\b[^>]*\bdata-brief=\"([KCT]\d+)\"[^>]*>(.*?)</section>", dom, re.S):
+    for m in re.finditer(r"<section\b[^>]*\bdata-brief=\"([KCTX]\d+)\"[^>]*>(.*?)</section>", dom, re.S):
         item, body = m.group(1), m.group(2)
         state = re.search(r"class=\"state\"[^>]*>(.*?)<", body, re.S)
         if state:
@@ -115,18 +138,17 @@ def main():
     for old in out.glob("*.png"):
         old.unlink()
 
-    port = free_port()
-    server = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(root)],
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    server = serve(root)
+    port = server.server_address[1]
     findings = []
     try:
-        time.sleep(1)
         for page in pages:
             name = Path(page).stem
             url = f"http://127.0.0.1:{port}/{page}"
             dom, console = load(browser, url)
             print(shoot(browser, url, "1440,1000", out / f"{name}-desktop.png"))
-            print(shoot(browser, url, "420,1600", out / f"{name}-phone.png"))
+            phone_url = f"http://127.0.0.1:{port}{PHONE_FRAME}?page={quote(page)}"
+            print(shoot(browser, phone_url, f"{PHONE_WIDTH},1600", out / f"{name}-phone.png"))
             findings += [f"{page}: console: {c}" for c in console]
             findings += [f"{page}: {item} {problem}" for item, problem in panel_problems(dom).items()]
             for sel in unnamed_selects(dom):
@@ -151,8 +173,7 @@ def main():
                 if len(values) > MAX_VALUES_PER_FILTER:
                     findings.append(f"{page}: filter '{fname}' has {len(values)} values; tested the first {MAX_VALUES_PER_FILTER}")
     finally:
-        server.terminate()
-        server.wait()
+        server.shutdown()
 
     if findings:
         print("\nFindings (each one needs a fix or a reason):")

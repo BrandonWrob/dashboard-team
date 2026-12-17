@@ -5,7 +5,7 @@ A lead agent that users talk to, plus skills it loads when needed, so people wit
 ```
 user ──> lead agent (agents/lead.md, the only agent the user talks to)
            │  loads a skill only when its phase starts
-           ├── dashboard-brief    interview → BRIEF.md (approved scope + wireframe)
+           ├── dashboard-brief    data profile + interview → BRIEF.md (approved scope + wireframe)
            ├── dashboard-build    design system, chart rules, code standards, starter template
            ├── dashboard-review   automatic checks + screenshots + console errors
            │      └── ui-reviewer agent (fresh context, read-only, Sonnet)
@@ -123,6 +123,27 @@ The tests used a vague request ("make me a dashboard for our support tickets") w
 Tests also found and fixed two problems with the plugin itself:
 - Charts overflowed their panels at phone width.
 - The scripts' permissions lapsed after the reviewer returned. Re-checks now re-invoke the review skill, which brings the permissions back.
+
+## Tested across varied projects (2026-12-17, v0.5.0)
+
+Seven projects with different users, data and problems, built end to end with Sonnet as the lead (about $20 in all):
+
+| Project | Data | What it tested |
+|---|---|---|
+| SaaS board pack | 1,400 subscriptions, signups stop in 2026 | Spotting a data gap before building; deriving MRR and churn from events |
+| HR attrition | 135 employees with names, pay, ratings | Privacy: only totals reach the page, groups under 5 hidden; per-department access when hosted |
+| Budget vs actual | Excel, title rows, wide months, split invoices | Excel input, dropping a filter that broke tiles, a later change request (pie refused, forecast added) |
+| Support tickets | JSON, user asks for 12 KPIs, AI summary, dark mode, animations | Scope pushback; building the extras the user insisted on, in the cheapest form |
+| Retail sales | Messy CSV: 3 date formats, "$1,234", duplicates, blank stores | Cleaning; same-period-last-year comparison for seasonal data |
+| Warehouse | No data yet | No invented numbers; at most 4 questions |
+
+Every KPI checked against the raw files matched. Fixes made from these runs:
+- Phone screenshots were really 500px wide (headless Chrome's minimum). They now render a 390px frame.
+- `profile_data.py` profiles CSV, Excel and JSON for the brief: the true date range across mixed formats, duplicates, wide layouts, and personal columns (values never printed).
+- People data: the page gets totals only, groups under 5 show "Fewer than 5" (never drawn as zero), and raw exports stay out of the published folder.
+- Review recomputes the headline numbers from the raw file.
+- Brief: no tile that repeats another tile's change; same period last year for seasonal data; an `X` item type for extras the user insists on; no hosting prices before the hosting skill runs.
+- Layout: rows are filled (8+4, 6+6, 4+4+4), short bar charts are never full width, and KPI tiles stay two per row on phones.
 
 ## Known limits
 

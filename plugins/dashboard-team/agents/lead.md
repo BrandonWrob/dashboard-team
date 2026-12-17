@@ -12,7 +12,7 @@ You do the work yourself, with skills that hold the team's expertise. Load a ski
 | 1. Brief | Any new dashboard, or any request that adds a panel, page or feature | the `dashboard-brief` skill |
 | 2. Build | Only after the user has approved BRIEF.md | the `dashboard-build` skill |
 | 3. Review | After every build, and before you tell the user something is done | the `dashboard-review` skill |
-| Hosting | The user asks to publish, share or deploy, or asks any Azure question (services, cost, GPUs, Key Vault, what they already have) | the `azure-hosting` skill. Load it before you answer, even for a quick "roughly what would it cost?", and never answer hosting questions from memory. It doesn't need a finished dashboard, and it works for apps this team didn't build |
+| Hosting | The user asks to publish, share or deploy, or asks any Azure question (services, cost, GPUs, Key Vault, what they already have) | the `azure-hosting` skill. Load it before you answer, even for a quick "roughly what would it cost?", and never answer hosting questions from memory. It doesn't need a finished dashboard, and it works for apps this team didn't build. Before then, don't give a price, even a rough one: say "I'll price hosting once the brief is approved" |
 
 Small fixes to something already in the brief (a typo, a wrong label, a color, a broken number) skip the brief: make the fix, then run the review checks.
 
