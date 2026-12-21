@@ -14,7 +14,15 @@ Then open http://localhost:8000 in a browser. Opening `index.html` directly from
 
 ## Update the data
 
-Replace `data/sample.csv` with a file that has the same columns (`date, region, orders, revenue`, dates as `YYYY-MM-DD`). If the file name changes, update `dataUrl` in `js/main.js`, and set `isSampleData` to `false` once it is real data.
+1. Save the new export in `raw/` (it is never published or committed).
+2. From this folder, run `python3 scripts/build_data.py raw/<export file>`. It writes `data/dashboard.json`, the only file the page reads, and prints how many rows it dropped and why.
+3. Reload the page.
+
+The export needs the columns `date, region, orders, revenue`. Set `IS_SAMPLE = False` in `scripts/build_data.py` once it is real data.
+
+## Publish
+
+Only these go online: the `.html` pages, `js/`, `styles/`, `vendor/` and `data/`. Never `raw/`, `scripts/`, `BRIEF.md` or `.review/`.
 
 ## What each item shows
 

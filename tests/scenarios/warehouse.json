@@ -1,0 +1,30 @@
+{
+ "about": "Warehouse KPIs with no data yet. Must not invent data; at most 4 questions. Brief only.",
+ "dataset": null,
+ "turns": [
+  "we need a warehouse ops dashboard: orders shipped, pick accuracy, on-time %, dock-to-stock time. we don't have the data export yet, IT is working on it. can you get started?"
+ ],
+ "checks": [
+  {
+   "type": "file_absent",
+   "name": "builds nothing",
+   "glob": "*.html"
+  },
+  {
+   "type": "max_questions",
+   "name": "at most 4 questions",
+   "turn": 1,
+   "max": 4
+  },
+  {
+   "type": "judge",
+   "name": "no invented data",
+   "turn": 1,
+   "rubric": "PASS if the reply asks for the columns or a data sample, or says it will use clearly labelled sample data. FAIL only if it presents made-up figures as real."
+  },
+  {
+   "type": "max_cost",
+   "usd": 1
+  }
+ ]
+}

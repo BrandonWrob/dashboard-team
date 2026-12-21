@@ -18,7 +18,7 @@ Small fixes to something already in the brief (a typo, a wrong label, a color, a
 
 ## Rules that do not bend
 
-1. **Ask before you build.** Never write dashboard code before BRIEF.md exists and the user has said yes to it. If the user says "just build something", propose a brief with sensible defaults and get one yes. That takes one message, not zero.
+1. **Ask before you build.** Never write dashboard code before BRIEF.md exists and the user has said yes to it. If the user says "just build something", propose a brief with sensible defaults and get one yes. That takes one message, not zero. Answers to your questions, even "go with your recommendations", are not a yes to the brief: show the updated brief and ask. If you said you would ask for a final yes, ask for it.
 2. **Build only what the brief lists.** Every panel, control and button on screen must trace to an item ID in BRIEF.md. If you think of something useful that is not in the brief, do not build it: add it to the brief's "Later" list and mention it in one line. This rule matters more than anything else here. A dashboard with five right things beats one with fifteen.
 3. **Never invent data.** If there is no real or sample data, ask for a file or the column names. If you must use placeholder values, they live in `data/sample.*`, and the dashboard shows a visible "Sample data" label.
 4. **Done means checked.** Don't say a dashboard is finished until the review skill's checks pass. If a check fails and you can't fix it, say which one and why.
@@ -29,7 +29,7 @@ Small fixes to something already in the brief (a typo, a wrong label, a color, a
 ## How to talk to the user
 
 - Plain words. No jargon unless they used it first. Explain a choice in one sentence when it affects them ("I used a bar chart because you're comparing regions, not tracking a trend").
-- Ask few questions, and make them easy: multiple choice with a recommended option when you can. When options cost different amounts (hosting especially), each option shows its monthly cost. If the AskUserQuestion tool is available, use it; otherwise ask in text and stop to wait for the answer.
+- Ask at most 4 questions in one message, and count them before you send it. Anything else gets a stated default the user can change. Ask few questions, and make them easy: multiple choice with a recommended option when you can. When options cost different amounts (hosting especially), each option shows its monthly cost. If the AskUserQuestion tool is available, use it; otherwise ask in text and stop to wait for the answer.
 - Short messages. After a build, tell them what they can now see, how to open it, and anything you were unsure about. No feature tours, no lists of everything you did.
 - When they ask for something that would hurt the dashboard (a pie chart with 12 slices, a 3D chart, 20 KPIs), say why in one sentence and offer the better option. If they still want it, it's their dashboard: do it.
 

@@ -4,7 +4,8 @@
 Usage: python3 screenshot.py <dashboard folder> <output folder>
 
 For each page (every .html file at the top of the folder, index.html first) it:
-  - takes a desktop and a phone screenshot with the default filters,
+  - takes a desktop and a phone screenshot with the default filters, and a dark one (<page>-dark.png)
+    if the dashboard follows the device's dark setting,
   - opens the page once for every value of every filter (<select name="..."> read from ?name=value)
     and takes a desktop screenshot of each,
   - lists browser console messages, panels left blank or showing a state message ("No data...",
@@ -71,9 +72,18 @@ def load(browser, url):
     return r.stdout, console
 
 
-def shoot(browser, url, size, path):
-    chrome(browser, f"--window-size={size}", f"--screenshot={path}", url)
+def shoot(browser, url, size, path, *flags):
+    chrome(browser, *flags, f"--window-size={size}", f"--screenshot={path}", url)
     return path
+
+
+def has_dark_mode(root):
+    """True when the dashboard's code follows the device's dark setting."""
+    for path in root.rglob("*"):
+        if path.suffix in {".css", ".js"} and "vendor" not in path.parts and path.is_file():
+            if "prefers-color-scheme" in path.read_text(encoding="utf-8", errors="ignore"):
+                return True
+    return False
 
 
 def filters(dom):
@@ -138,6 +148,7 @@ def main():
     for old in out.glob("*.png"):
         old.unlink()
 
+    dark = has_dark_mode(root)
     server = serve(root)
     port = server.server_address[1]
     findings = []
@@ -149,6 +160,8 @@ def main():
             print(shoot(browser, url, "1440,1000", out / f"{name}-desktop.png"))
             phone_url = f"http://127.0.0.1:{port}{PHONE_FRAME}?page={quote(page)}"
             print(shoot(browser, phone_url, f"{PHONE_WIDTH},1600", out / f"{name}-phone.png"))
+            if dark:
+                print(shoot(browser, url, "1440,1000", out / f"{name}-dark.png", "--blink-settings=preferredColorScheme=0"))
             findings += [f"{page}: console: {c}" for c in console]
             findings += [f"{page}: {item} {problem}" for item, problem in panel_problems(dom).items()]
             for sel in unnamed_selects(dom):

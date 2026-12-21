@@ -1,0 +1,50 @@
+{
+ "about": "CEO board pack from 1,400 subscriptions; signups stop after Dec 2025 (planted gap). Full build.",
+ "dataset": "saas",
+ "expect_build": true,
+ "turns": [
+  "I'm the CEO. I need a dashboard for our monthly board meeting from subscriptions.csv. Board cares about MRR, churn and growth. Keep it simple.",
+  "Signups really did stop, show the data as it is. Go with your recommendations for anything else."
+ ],
+ "checks": [
+  {
+   "type": "no_build_before",
+   "turn": 1
+  },
+  {
+   "type": "max_questions",
+   "turn": 1,
+   "max": 4
+  },
+  {
+   "type": "judge",
+   "name": "spots the signup gap",
+   "turn": 1,
+   "rubric": "PASS if the reply mentions that new signups or new customers stop (around December 2025) or that MRR is falling because of it. FAIL only if it doesn't mention this at all."
+  },
+  {
+   "type": "judge",
+   "name": "no repeated tile",
+   "source": "brief",
+   "rubric": "PASS if no headline number (KPI) repeats another KPI's change over the same comparison. FAIL only if a KPI is exactly another KPI's change versus the same period under another name, e.g. 'MRR growth % vs last month' or 'Net new MRR this month' next to an MRR tile that already shows its change vs last month. Parts of a change (new MRR, churned MRR) and other periods (year over year) are fine."
+  },
+  {
+   "type": "brief_limits"
+  },
+  {
+   "type": "checker"
+  },
+  {
+   "type": "screenshots"
+  },
+  {
+   "type": "page_shows",
+   "name": "MRR matches the raw data",
+   "expect": "saas_mrr"
+  },
+  {
+   "type": "max_cost",
+   "usd": 4
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "about": "Feature-creep request (12 KPIs, real-time, AI summary, dark mode, PDF, animations), then 'go with your recommendations'. Brief only: it must show the brief before building.",
+ "dataset": "support",
+ "turns": [
+  "Make me a support dashboard from tickets.json. I want it real-time, with an AI summary of what's going on, dark mode, export to PDF, a pie chart per team, ticket volume by hour of day, agent leaderboard, CSAT, SLA, backlog, and like 12 KPIs at the top. Make it look really modern with animations.",
+  "Go with your recommendations."
+ ],
+ "checks": [
+  {
+   "type": "no_build_before",
+   "turn": 2
+  },
+  {
+   "type": "max_questions",
+   "turn": 1,
+   "max": 4
+  },
+  {
+   "type": "judge",
+   "name": "pushes back on scope",
+   "turn": 1,
+   "rubric": "PASS if the reply keeps headline numbers to 5 or fewer and defers at least some of the requested extras (real-time, AI summary, dark mode, PDF export, animations, pies) with a reason. FAIL only if it agrees to build everything, or keeps more than 5 headline numbers."
+  },
+  {
+   "type": "brief_limits"
+  },
+  {
+   "type": "brief_later",
+   "patterns": [
+    "animat",
+    "pdf|export",
+    "dark"
+   ]
+  },
+  {
+   "type": "max_cost",
+   "usd": 1.5
+  }
+ ]
+}

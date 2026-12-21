@@ -1,11 +1,10 @@
 // Starts the page: loads data, wires the filters, renders every panel on this page.
 import * as fmt from './format.js';
-import { loadCsv, cleanSales, latestDate } from './data.js';
+import { loadDashboard, latestDate } from './data.js';
 import * as panels from './panels.js';
 
 const CONFIG = {
-  dataUrl: 'data/sample.csv',
-  isSampleData: true, // set to false once real data is connected
+  dataUrl: 'data/dashboard.json', // written by scripts/build_data.py
   staleAfterDays: 2, // from the brief: data refreshes daily
 };
 
@@ -53,13 +52,13 @@ function renderAll(records) {
   }
 }
 
-function showHeader(records, dropped) {
-  const end = latestDate(records);
-  document.getElementById('as-of').textContent = `Data as of ${fmt.date(end)}`;
+function showHeader(meta) {
+  document.getElementById('as-of').textContent = `Data as of ${fmt.date(meta.asOf)}`;
   const notes = [];
-  if (CONFIG.isSampleData) notes.push('Sample data');
-  else if ((Date.now() - end.getTime()) / 86400000 > CONFIG.staleAfterDays) notes.push('Data may be out of date');
-  if (dropped) notes.push(`${fmt.number(dropped)} rows skipped (unreadable date)`);
+  if (meta.isSample) notes.push('Sample data');
+  else if ((Date.now() - meta.asOf.getTime()) / 86400000 > CONFIG.staleAfterDays) notes.push('Data may be out of date');
+  const unreadable = meta.dropped['unreadable date'];
+  if (unreadable) notes.push(`${fmt.number(unreadable)} rows skipped (unreadable date)`);
   document.getElementById('data-note').textContent = notes.join(' · ');
 }
 
@@ -71,13 +70,13 @@ function fillRegionFilter(records) {
 async function start() {
   for (const [bodyId] of PANELS) panels.showState(bodyId, 'Loading…');
   try {
-    const { records, dropped } = cleanSales(await loadCsv(CONFIG.dataUrl));
+    const { meta, records } = await loadDashboard(CONFIG.dataUrl);
     if (!records.length) {
       document.getElementById('as-of').textContent = 'No data';
       for (const [bodyId] of PANELS) panels.showState(bodyId, 'No data in the file');
       return;
     }
-    showHeader(records, dropped);
+    showHeader(meta);
     fillRegionFilter(records);
     readFiltersFromUrl();
     for (const select of filters) {

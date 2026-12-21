@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copies the starter dashboard into a folder. Never overwrites existing files.
-# Skips the starter's sample data when the folder already has a data file (CSV, Excel, JSON).
+# When the folder already has a data file (CSV, Excel, JSON), the starter's sample data is left out:
+# move the export into raw/ and point scripts/build_data.py at it.
 # Usage: new-dashboard.sh <dashboard folder>
 set -euo pipefail
 dest="${1:?usage: new-dashboard.sh <dashboard folder>}"
@@ -22,9 +23,9 @@ if [ ! -f "$chart" ]; then
     exit 1
   fi
 fi
-if [ -n "$(find "$dest" -maxdepth 2 \( -name '*.csv' -o -name '*.xlsx' -o -name '*.json' \) -not -path "$dest/data/sample.csv" -print -quit)" ]; then
-  rm -f "$dest/data/sample.csv"
-  echo "Found your data file, so the starter's sample data was not kept."
+if [ -n "$(find "$dest" -maxdepth 2 \( -name '*.csv' -o -name '*.xlsx' -o -name '*.json' \) -not -path "$dest/raw/sample.csv" -not -path "$dest/data/dashboard.json" -print -quit)" ]; then
+  rm -f "$dest/raw/sample.csv" "$dest/data/dashboard.json"
+  echo "Found your data file, so the starter's sample data was not kept. Move the export into raw/."
 fi
 echo "Starter copied to $dest:"
 (cd "$dest" && find . -type f -not -path './.git/*' | sort)

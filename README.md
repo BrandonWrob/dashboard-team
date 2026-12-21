@@ -24,6 +24,13 @@ user ──> lead agent (agents/lead.md, the only agent the user talks to)
 2. **Extras go on a "Later" list.** Anything the user or Claude adds beyond the brief, such as dark mode, export buttons or AI insights, is parked with a reason instead of built.
 3. **Everything on screen traces back to the brief.** Each panel carries `data-brief="C2"`. `check_dashboard.py` fails the build if a panel isn't in the brief, or a brief item has no panel.
 4. **One house style.** Every build starts from the same starter and design tokens. The checker rejects raw colors, gradients, emoji, dead links, console.log, TODOs and secrets in front-end code.
+5. **One data step.** The raw export sits in `raw/` (git-ignored, never published). `scripts/build_data.py` cleans it into `data/dashboard.json`, the only file the page reads. For data about people it writes totals only and hides groups under 5. The checker fails a build that leaves a raw export where it would be published.
+
+## Developing it
+
+- `CONTRIBUTING.md`: where each rule lives and how to change one safely.
+- `tests/`: unit tests for the scripts (free, run in CI) and `tests/harness.py`, which runs the lead through eight scripted projects with planted problems and grades the results (see `tests/README.md`).
+- `CHANGELOG.md`: what changed in each version. Bump the version in `plugin.json` with every change, or installed copies won't update.
 
 ## Install
 
@@ -147,7 +154,7 @@ Every KPI checked against the raw files matched. Fixes made from these runs:
 
 ## Known limits
 
-- Chart.js 4.6.3 (MIT) isn't stored in this repo. The starter script downloads it from jsDelivr on first use and checks its SHA-256 hash. Offline, put `chart.umd.min.js` in `plugins/dashboard-team/skills/dashboard-build/assets/starter/vendor/` by hand.
+- Chart.js 4.6.3 (MIT) is included in the starter's `vendor/`. If it's ever missing, the starter script downloads it from jsDelivr and checks its SHA-256 hash.
 - Users still approve ordinary file moves and deletes. That's normal Claude Code permission behavior.
 - Hosting lookups of existing resources need the Azure CLI, signed in by the user. Without it, the skill gives portal steps. Prices need internet access to prices.azure.com, and are list prices: enterprise discounts aren't included.
 - Screenshots need Chrome, Chromium or Edge on the machine. Without one, review continues and says it couldn't check visually.

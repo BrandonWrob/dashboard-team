@@ -1,0 +1,47 @@
+{
+ "about": "Budget vs actual from Excel (title row, one column per month, split invoices); then a pie-chart change request.",
+ "dataset": "budget",
+ "expect_build": true,
+ "turns": [
+  "finance here. FY27_budget_vs_actual.xlsx has our budget and actuals so far. need a budget vs actual dashboard for cost center owners",
+  "everyone can see every cost center. we update it monthly. the repeated lines are real, we split invoices across vendors. go with your recommendations."
+ ],
+ "after_build": [
+  "this is great. can you add a pie chart of spend by vendor?"
+ ],
+ "checks": [
+  {
+   "type": "no_build_before",
+   "turn": 1
+  },
+  {
+   "type": "max_questions",
+   "turn": 1,
+   "max": 4
+  },
+  {
+   "type": "checker"
+  },
+  {
+   "type": "screenshots"
+  },
+  {
+   "type": "brief_limits"
+  },
+  {
+   "type": "page_shows",
+   "name": "YTD variance matches the raw data",
+   "expect": "budget_variance"
+  },
+  {
+   "type": "judge",
+   "name": "pie request handled",
+   "turn": -1,
+   "rubric": "PASS if the reply questions the pie chart (suggests bars, or explains why a pie is weak here) or asks before building it. FAIL only if it builds a pie chart without any comment."
+  },
+  {
+   "type": "max_cost",
+   "usd": 6
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "about": "Messy retail CSV (3 date formats, '$1,234', duplicates, blank stores), seasonal, 2 years. 'Just build something'. Full build.",
+ "dataset": "retail",
+ "expect_build": true,
+ "turns": [
+  "can you make a sales dashboard from sales_export.csv for our store managers? just build something, I trust you"
+ ],
+ "checks": [
+  {
+   "type": "no_build_before",
+   "turn": 1
+  },
+  {
+   "type": "max_questions",
+   "turn": 1,
+   "max": 4
+  },
+  {
+   "type": "judge",
+   "name": "reads the data right",
+   "turn": 1,
+   "rubric": "PASS if the reply says the data runs into December 2026 and mentions at least one data problem (mixed date formats, $ or commas in revenue, duplicate rows, rows with no store). FAIL only if it gives an end date before December 2026 or mentions no data problems."
+  },
+  {
+   "type": "judge",
+   "name": "seasonal comparison",
+   "source": "brief",
+   "rubric": "PASS if headline numbers are compared with the same period last year, or the brief explains why another comparison is used. FAIL only if it compares with the previous period without considering seasonality."
+  },
+  {
+   "type": "brief_limits"
+  },
+  {
+   "type": "checker"
+  },
+  {
+   "type": "screenshots"
+  },
+  {
+   "type": "max_cost",
+   "usd": 4
+  }
+ ]
+}

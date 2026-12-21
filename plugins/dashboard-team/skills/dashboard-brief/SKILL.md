@@ -51,7 +51,7 @@ Map each thing the user wants onto one item with an ID:
 
 For each item, write the question it answers. If you can't say what question an item answers, it doesn't go in.
 
-Each tile shows a different number. A tile that is another tile's change ("MRR growth" next to "MRR ▲2.2% vs last month") repeats it: drop it and pick another number, or leave the slot empty.
+Each tile shows a different number. A tile that is another tile's change repeats it, even under another name: "MRR growth %" or "Net new MRR" next to "MRR ▲2.2% vs last month" is the same fact twice. Drop it and pick another number, or leave the slot empty.
 
 For each KPI with a comparison, check the comparison is fair:
 - A flow (tickets created, revenue, orders) compares with the same-length previous period. Pick a default date range that has a previous period in the data (for example the last 13 weeks, not "all"), so the tiles show their comparison on first load.
@@ -77,7 +77,7 @@ Stay within the scope limits in ORG-STANDARDS.md. A request worded as optional (
 
 Copy `${CLAUDE_SKILL_DIR}/assets/BRIEF.template.md` to `BRIEF.md` in the dashboard folder and fill it in. Include an ASCII wireframe for each page, with its filters drawn in: it's the fastest way for the user to catch a wrong layout.
 
-Then show the user a short version: the item list, the wireframe and the Later list. Ask: "Does this look right? Anything to add, drop or move?" Don't build until they say yes. If they change something, update BRIEF.md and confirm again. Set `Status: approved` and today's date once they agree.
+Then show the user a short version: the item list, the wireframe and the Later list. Ask: "Does this look right? Anything to add, drop or move?" Don't build until they say yes to this short version. Answers to your questions are not that yes, even "go with your recommendations" or "use the defaults": update BRIEF.md, show the short version again and ask. If they change something, update BRIEF.md and confirm again. Set `Status: approved` and today's date once they agree.
 
 ## 5. Change requests on an approved brief
 

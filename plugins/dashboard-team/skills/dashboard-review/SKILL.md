@@ -24,7 +24,7 @@ Then check the numbers. For the default view, recompute every KPI tile and one c
 bash ${CLAUDE_SKILL_DIR}/scripts/screenshot.sh <dashboard folder> <dashboard folder>/.review
 ```
 
-It opens every page, then every value of every filter, the way a user would. It saves a screenshot of each (`<page>-desktop.png`, `<page>-phone.png`, `<page>--<filter>-<value>.png`) and prints findings: console errors, panels that are blank or show a "No data" or error message, charts cut to a single point, and filters that don't change the page.
+It opens every page, then every value of every filter, the way a user would. It saves a screenshot of each (`<page>-desktop.png`, `<page>-phone.png`, `<page>--<filter>-<value>.png`, and `<page>-dark.png` when the dashboard has a dark mode) and prints findings: console errors, panels that are blank or show a "No data" or error message, charts cut to a single point, and filters that don't change the page.
 
 Every finding needs a fix or a one-line reason. A console error is a bug. A panel that goes blank, empty or single-point under some filter value is usually not a code bug but a page problem: the panel doesn't belong under that filter. Don't hide it with a special case or a "doesn't apply" note. Tell the user and propose the fix from the brief skill (move the panel to its own page, or drop the filter), as a brief change.
 

@@ -137,6 +137,37 @@ def check_html(root, sources):
             report("WARN", rel, src.count("\n", 0, m.start()) + 1, "Button: make sure the brief lists what it does")
 
 
+PERSONAL_RE = re.compile(r"(^|_|\b)(full_?name|first_?name|last_?name|e-?mail|phone|address|salary|pay|wage|ssn|"
+                         r"birth|dob|gender|rating|employee_?id|patient|passport)(_|\b|$)", re.I)
+DATA_EXT = {".csv", ".tsv", ".xlsx", ".xlsm", ".xls", ".json", ".parquet"}
+NOT_DATA = {"package.json", "package-lock.json", "tsconfig.json", "staticwebapp.config.json", "manifest.json"}
+
+
+def check_data(root):
+    """Raw exports out of the published files; no personal columns in what the page reads."""
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root)
+        if (not path.is_file() or path.suffix.lower() not in DATA_EXT or path.name in NOT_DATA
+                or rel.parts[0] in {"data", "raw", ".review", "node_modules", ".git"} or set(rel.parts) & SKIP_DIRS):
+            continue
+        report("ERROR", rel, 0, "Data file outside data/ and raw/: it would be published with the site. "
+                                "Move the raw export into raw/ (or out of the folder)")
+    if (root / "raw").is_dir():
+        ignore = (root / ".gitignore").read_text(encoding="utf-8") if (root / ".gitignore").exists() else ""
+        if not re.search(r"^/?raw/?\s*$", ignore, re.M):
+            report("ERROR", ".gitignore", 0, "raw/ is not in .gitignore: the raw export could be committed")
+    for path in sorted((root / "data").glob("*")) if (root / "data").is_dir() else []:
+        if path.suffix.lower() not in {".csv", ".json", ".tsv"}:
+            continue
+        head = path.read_text(encoding="utf-8", errors="replace")[:20000]
+        names = set(re.findall(r"\"([A-Za-z_][\w ]{1,40})\"\s*:", head)) if path.suffix == ".json" else \
+            set(c.strip() for c in head.splitlines()[0].split(",")) if head else set()
+        personal = sorted(n for n in names if PERSONAL_RE.search(n))
+        if personal:
+            report("WARN", path.relative_to(root), 0, f"Looks like personal data reaches the page ({', '.join(personal)}). "
+                                                      "If the brief doesn't need it, drop it in scripts/build_data.py")
+
+
 def main():
     if len(sys.argv) != 2:
         print(__doc__.strip().splitlines()[2])
@@ -153,6 +184,7 @@ def main():
     for path, src in sources.items():
         check_file(root, path, src)
     check_html(root, sources)
+    check_data(root)
     if (root / "data").exists() and not (root / "README.md").exists():
         report("ERROR", root, 0, "README.md missing: how to open it and update the data")
 

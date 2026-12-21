@@ -19,6 +19,8 @@ All values below exist as tokens in the starter's `styles/tokens.css`. Use the t
 - Whitespace separates groups. Don't add dividers, extra borders or section backgrounds to do that job.
 - Under 960px, panels stack to one column in reading order. KPI tiles stay two per row, even on a phone.
 
+Dark mode is not built unless the brief lists it. When it does, it starts from the device setting (`prefers-color-scheme`), with any toggle only overriding it: dark colors are a second set of token values, never separate CSS. The review then screenshots it.
+
 ## Type
 
 - One font family (the token `--font-sans`). Weights 400 and 600 only.
