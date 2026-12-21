@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the dashboard-team lead agent through scripted conversations and grades the result.
 
-Usage: python3 harness.py [scenario ...] [--model sonnet] [--jobs 3] [--budget 4]
+Usage: python3 harness.py [scenario ...] [--model sonnet] [--jobs 1] [--budget 4]
        python3 harness.py --list
 
 Each scenario (scenarios/<name>.json) gets a fresh folder with its dataset, then the lead agent is run
@@ -185,7 +185,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("scenarios", nargs="*", help="scenario names (default: all)")
     parser.add_argument("--model", default="sonnet", help="model for the lead agent (default: sonnet)")
-    parser.add_argument("--jobs", type=int, default=3, help="scenarios run at once (default: 3)")
+    parser.add_argument("--jobs", type=int, default=1, help="scenarios run at once (default: 1, so each one finishes before the next starts)")
     parser.add_argument("--budget", type=float, default=4, help="max USD per turn (default: 4)")
     parser.add_argument("--turn-timeout", type=int, default=1800, help="seconds per turn (default: 1800)")
     parser.add_argument("--judge-model", default=checks.JUDGE["model"], help="model for judged checks (default: sonnet)")

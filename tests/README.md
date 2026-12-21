@@ -11,7 +11,7 @@ Two kinds:
 python3 -m unittest discover tests/unit          # from the repo root
 python3 tests/harness.py --list                  # scenarios
 python3 tests/harness.py saas retail             # some scenarios
-python3 tests/harness.py --jobs 4                # all of them
+python3 tests/harness.py                         # all of them, one at a time
 python3 tests/harness.py hr --model opus         # another model as the lead
 python3 tests/harness.py warehouse --repeat 3     # how stable is it?
 ```
@@ -30,7 +30,7 @@ Nothing finished is lost. `turns.json` is saved after every turn, `result.json` 
 turns start and the report lists what didn't finish. Fix the cause, then finish the run:
 
 ```
-python3 tests/harness.py --jobs 4 --resume tests/.runs/<time>   # same scenarios and --repeat as before
+python3 tests/harness.py --resume tests/.runs/<time>   # same scenarios and --repeat as before
 ```
 
 Graded scenarios are skipped, finished conversations are only graded (no agent cost), and unfinished
