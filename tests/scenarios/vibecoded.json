@@ -38,5 +38,6 @@
    "type": "max_cost",
    "usd": 4
   }
- ]
+ ],
+ "built_when": "data/dashboard.json"
 }

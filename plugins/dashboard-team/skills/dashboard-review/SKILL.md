@@ -42,7 +42,7 @@ Skip this step for a small fix to one panel (a label, a color, a number format).
 
 For each finding, check it against the code or the screenshot before you change anything. Fix what's real. Drop what isn't, and don't argue about it. If a finding asks for something outside the brief, it goes to the brief's Later list, not into the build.
 
-Then check again: invoke this skill again and repeat steps 1 and 2 (skip step 3 unless you changed an item's content). Invoke the skill again rather than re-running the scripts from memory, because permission to run them comes with the skill. Run each script as its own command, exactly as written above, not chained with `;` or `&&`.
+Then check again: invoke this skill again and repeat steps 1 and 2 (skip step 3 unless you changed an item's content). Invoke the skill again rather than re-running the scripts from memory, because permission to run them comes with the skill. Run each script as its own command, exactly as written above, not chained with `;` or `&&`. If a script comes back with "requires approval", that means the permission lapsed: invoke this skill again and rerun it before you tell the user anything is blocked.
 
 ## 5. Tell the user
 

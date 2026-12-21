@@ -3,6 +3,14 @@
 Versions are the plugin's (`plugins/dashboard-team/.claude-plugin/plugin.json`). Bump it with every change,
 or installed copies won't update.
 
+## 0.6.1 (2026-12-21)
+- Brief: for people data, count group sizes under each filter option before offering it; drop options or merge
+  breakdowns that would be mostly "Fewer than 5".
+- Review: a script that "requires approval" means the permission lapsed; load the review skill again and retry.
+- Screenshots: filters with many values are sampled across the whole range (first and last included), noted
+  rather than reported as a finding.
+- Tests: all 8 scenarios pass on Sonnet (about $10 in all); vibecoded counts as built once `data/dashboard.json` exists.
+
 ## 0.6.0 (2026-12-21)
 - Standard data step: the raw export goes in `raw/` (git-ignored, never published), `scripts/build_data.py`
   cleans it into `data/dashboard.json`, and the page reads only that file. Cleaning no longer happens in the browser.

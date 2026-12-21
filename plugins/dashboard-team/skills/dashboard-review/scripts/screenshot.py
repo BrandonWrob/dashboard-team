@@ -86,6 +86,13 @@ def has_dark_mode(root):
     return False
 
 
+def spread(values, n):
+    """At most n values, evenly spaced, always with the first and last (the oldest month is the likeliest blank)."""
+    if len(values) <= n:
+        return values
+    return [values[round(i * (len(values) - 1) / (n - 1))] for i in range(n)]
+
+
 def filters(dom):
     """{name: [option values]} for every <select name> in the rendered page."""
     found = {}
@@ -167,10 +174,11 @@ def main():
             for sel in unnamed_selects(dom):
                 findings.append(f"{page}: <select id=\"{sel}\"> has no name attribute, so its values weren't tested")
             default_text = visible_text(dom)
+            notes = []
             states = 0
             for fname, values in filters(dom).items():
                 changed = False
-                for value in values[:MAX_VALUES_PER_FILTER]:
+                for value in spread(values, MAX_VALUES_PER_FILTER):
                     if states >= MAX_STATES_PER_PAGE:
                         break
                     states += 1
@@ -184,7 +192,10 @@ def main():
                 if len(values) > 1 and not changed:
                     findings.append(f"{page}: filter '{fname}' showed the same page for every value (not read from the URL, or not wired up)")
                 if len(values) > MAX_VALUES_PER_FILTER:
-                    findings.append(f"{page}: filter '{fname}' has {len(values)} values; tested the first {MAX_VALUES_PER_FILTER}")
+                    notes.append(f"{page}: filter '{fname}' has {len(values)} values; tested {MAX_VALUES_PER_FILTER} "
+                                 "spread across them, including the first and last")
+            for n in notes:
+                print(f"Note: {n}")
     finally:
         server.shutdown()
 

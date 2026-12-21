@@ -68,6 +68,7 @@ Pick the option that fits how they'll use it, and explain it in one sentence whe
 **Data about people** (staff, patients, students, customers by name) needs two more rules, whatever the user's role. Write both into the brief:
 - The page gets counts, not people. A data step turns the raw export into totals per group and period. No names, IDs, pay or per-person rows (even without names, one row per person can be re-identified) reach the browser.
 - Small groups are hidden, not just marked. Any number or breakdown that covers fewer than 5 people shows "Fewer than 5" instead. A reason for leaving, a rating or pay in a group of 2 points at one person. Say this in one line when you show the brief, and name the groups it will affect.
+- Count before you offer. For every breakdown, check group sizes in the data under each filter option you plan to offer (a python3 one-off is fine). If an option would hide most of a breakdown's groups (for example, 8 leavers in 12 months spread over 6 departments), don't offer that option, or drop or merge that breakdown (department into division, months into quarters). Tell the user why in one line.
 
 Choose chart types with the rules in `${CLAUDE_PLUGIN_ROOT}/skills/dashboard-build/references/charts.md`.
 

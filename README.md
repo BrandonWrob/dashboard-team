@@ -152,6 +152,13 @@ Every KPI checked against the raw files matched. Fixes made from these runs:
 - Brief: no tile that repeats another tile's change; same period last year for seasonal data; an `X` item type for extras the user insists on; no hosting prices before the hosting skill runs.
 - Layout: rows are filled (8+4, 6+6, 4+4+4), short bar charts are never full width, and KPI tiles stay two per row on phones.
 
+## Regression suite (2026-12-21, v0.6.1)
+
+`tests/harness.py` runs 8 scripted projects through the lead and grades them: the 6 above plus an amateur
+"vibecoded" dashboard to clean up and an existing Streamlit app to extend. All 8 pass with Sonnet as the lead.
+A brief-only scenario costs $0.10–0.50 and a full build $1–3, about $10 for the whole suite. Opus as the lead
+scored about the same at 2–3× the cost. See [tests/README.md](tests/README.md).
+
 ## Known limits
 
 - Chart.js 4.6.3 (MIT) is included in the starter's `vendor/`. If it's ever missing, the starter script downloads it from jsDelivr and checks its SHA-256 hash.
